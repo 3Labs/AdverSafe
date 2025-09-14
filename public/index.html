@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Code Review Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🔍 Smart Code Review Assistant</h1>
+                <p>AI-powered code analysis and review generation</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="input-section">
+                <div class="input-tabs">
+                    <button class="tab-button active" data-tab="text">Code Input</button>
+                    <button class="tab-button" data-tab="file">File Upload</button>
+                    <button class="tab-button" data-tab="checklist">Generate Checklist</button>
+                </div>
+
+                <!-- Text Input Tab -->
+                <div class="tab-content active" id="text-tab">
+                    <div class="input-group">
+                        <label for="language-select">Programming Language:</label>
+                        <select id="language-select">
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="python">Python</option>
+                            <option value="jsx">JSX</option>
+                            <option value="tsx">TSX</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="filename-input">Filename (optional):</label>
+                        <input type="text" id="filename-input" placeholder="e.g., app.js, utils.py">
+                    </div>
+                    <div class="input-group">
+                        <label for="code-input">Code to Analyze:</label>
+                        <textarea id="code-input" placeholder="Paste your code here for analysis..."></textarea>
+                    </div>
+                    <button id="analyze-text-btn" class="analyze-btn">
+                        <span class="btn-text">Analyze Code</span>
+                        <span class="btn-loader" style="display: none;">Analyzing...</span>
+                    </button>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div class="tab-content" id="file-tab">
+                    <div class="file-upload-area" id="file-upload-area">
+                        <div class="upload-content">
+                            <div class="upload-icon">📁</div>
+                            <p>Drag and drop a code file here, or click to select</p>
+                            <p class="upload-hint">Supported: .js, .ts, .py, .jsx, .tsx (max 10MB)</p>
+                            <input type="file" id="file-input" accept=".js,.ts,.py,.jsx,.tsx,.json" style="display: none;">
+                            <button class="select-file-btn">Select File</button>
+                        </div>
+                    </div>
+                    <div id="file-info" class="file-info" style="display: none;">
+                        <span id="file-name"></span>
+                        <button id="remove-file-btn" class="remove-btn">×</button>
+                    </div>
+                    <button id="analyze-file-btn" class="analyze-btn" disabled>
+                        <span class="btn-text">Analyze File</span>
+                        <span class="btn-loader" style="display: none;">Analyzing...</span>
+                    </button>
+                </div>
+
+                <!-- Checklist Tab -->
+                <div class="tab-content" id="checklist-tab">
+                    <div class="input-group">
+                        <label for="code-type-select">Code Type:</label>
+                        <select id="code-type-select">
+                            <option value="general">General</option>
+                            <option value="frontend">Frontend</option>
+                            <option value="backend">Backend</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="python">Python</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="complexity-select">Code Complexity:</label>
+                        <select id="complexity-select">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="team-standards">Team Standards (one per line):</label>
+                        <textarea id="team-standards" placeholder="e.g., Use TypeScript strict mode&#10;Follow company naming conventions&#10;Include unit tests"></textarea>
+                    </div>
+                    <button id="generate-checklist-btn" class="analyze-btn">
+                        <span class="btn-text">Generate Checklist</span>
+                        <span class="btn-loader" style="display: none;">Generating...</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="results-section" id="results-section" style="display: none;">
+                <div class="results-header">
+                    <h2>Analysis Results</h2>
+                    <div class="results-actions">
+                        <button id="export-btn" class="action-btn">Export Report</button>
+                        <button id="clear-results-btn" class="action-btn secondary">Clear</button>
+                    </div>
+                </div>
+
+                <!-- Score Overview -->
+                <div class="score-card" id="score-card">
+                    <div class="score-display">
+                        <div class="score-number" id="score-number">--</div>
+                        <div class="score-label">Quality Score</div>
+                    </div>
+                    <div class="score-details">
+                        <div class="score-item">
+                            <span class="label">Status:</span>
+                            <span id="score-status" class="status">--</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="label">Issues:</span>
+                            <span id="total-issues">--</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="label">Lines:</span>
+                            <span id="code-lines">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Tabs -->
+                <div class="results-tabs">
+                    <button class="results-tab active" data-tab="overview">Overview</button>
+                    <button class="results-tab" data-tab="issues">Issues</button>
+                    <button class="results-tab" data-tab="recommendations">Recommendations</button>
+                    <button class="results-tab" data-tab="checklist-results">Checklist</button>
+                    <button class="results-tab" data-tab="metrics">Metrics</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div class="results-tab-content active" id="overview-tab">
+                    <div class="overview-content">
+                        <p id="overview-text">Analysis results will appear here...</p>
+                        <div class="priority-sections">
+                            <div class="priority-section" id="critical-section">
+                                <h3>🚨 Critical Issues</h3>
+                                <div class="issues-list" id="critical-issues"></div>
+                            </div>
+                            <div class="priority-section" id="important-section">
+                                <h3>⚠️ Important Issues</h3>
+                                <div class="issues-list" id="important-issues"></div>
+                            </div>
+                            <div class="priority-section" id="minor-section">
+                                <h3>💡 Minor Issues</h3>
+                                <div class="issues-list" id="minor-issues"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Issues Tab -->
+                <div class="results-tab-content" id="issues-tab">
+                    <div class="issues-filter">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="security">Security</button>
+                        <button class="filter-btn" data-filter="performance">Performance</button>
+                        <button class="filter-btn" data-filter="style">Style</button>
+                        <button class="filter-btn" data-filter="maintainability">Maintainability</button>
+                    </div>
+                    <div class="issues-container" id="all-issues"></div>
+                </div>
+
+                <!-- Recommendations Tab -->
+                <div class="results-tab-content" id="recommendations-tab">
+                    <div class="recommendations-container" id="recommendations-container"></div>
+                </div>
+
+                <!-- Checklist Tab -->
+                <div class="results-tab-content" id="checklist-results-tab">
+                    <div class="checklist-container" id="checklist-container"></div>
+                </div>
+
+                <!-- Metrics Tab -->
+                <div class="results-tab-content" id="metrics-tab">
+                    <div class="metrics-container" id="metrics-container"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>Built with ❤️ using Kiro AI Assistant | <a href="https://github.com/your-repo" target="_blank">View Source</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
